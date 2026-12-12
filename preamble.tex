@@ -1,0 +1,163 @@
+% 縦の間隔。調整する数値は6～9行目。
+\newlength{\ThesisBeforeChapterHeading}
+\newlength{\ThesisAfterChapterNumber}
+\newlength{\ThesisAfterChapterTitle}
+\newlength{\ThesisAfterSectionTitle}
+\setlength{\ThesisBeforeChapterHeading}{45mm} % ① 見出しの上
+\setlength{\ThesisAfterChapterNumber}{20mm}    % ② 章番号・目次見出しの下
+\setlength{\ThesisAfterChapterTitle}{15mm}     % ③ 章タイトルの下
+\setlength{\ThesisAfterSectionTitle}{6mm}      % ④ 節見出しの下
+
+\usepackage[haranoaji]{luatexja-preset}
+\usepackage[
+  a4paper,
+  left=30mm,
+  right=30mm,
+  top=24mm,
+  bottom=25mm,
+  headheight=15pt,
+  headsep=4mm,
+  footskip=9mm
+]{geometry}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{amsmath,amssymb,booktabs,multicol}
+\usepackage{etoolbox}
+\usepackage{fancyhdr}
+\usepackage[unicode,hidelinks]{hyperref}
+
+% main.tex の \ThesisFooterEnabledtrue でフッターを有効にする
+\newif\ifThesisFooterEnabled
+
+\newcommand{\ThesisFooter}{%
+  \ifThesisFooterEnabled
+    \parbox[t]{\headwidth}{%
+      \centering\normalfont\fontsize{11.5pt}{12.5pt}\selectfont
+      2026年度 修士論文\\
+      \ThesisTitle\\
+      \ThesisAuthor\par
+    }%
+  \fi
+}
+
+\newcommand{\ThesisFooterRuleWidth}{%
+  \ifThesisFooterEnabled 0.4pt\else 0pt\fi
+}
+
+% 通常ページ
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\thepage}
+\fancyfoot[C]{\ThesisFooter}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{\ThesisFooterRuleWidth}
+
+% 章の先頭ページ
+\fancypagestyle{plainhead}{%
+  \fancyhf{}%
+  \fancyhead[R]{\small\thepage}%
+  \fancyfoot[C]{\ThesisFooter}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{\ThesisFooterRuleWidth}%
+}
+
+\hypersetup{
+  pdftitle={\ThesisTitle},
+  pdfauthor={\ThesisAuthor}
+}
+
+\makeatletter
+
+% ヘッダー用の章名を「第1章　序論」の形式にする
+\renewcommand{\chaptermark}[1]{%
+  \markboth{%
+    \if@mainmatter
+      \ifnum\c@secnumdepth>\m@ne
+        \if@omit@number\else
+          \@chapapp\thechapter\@chappos\quad
+        \fi
+      \fi
+    \fi
+    #1%
+  }{}%
+}
+
+% 本文と節見出しの設定
+\newcommand{\ThesisBodyTypography}{%
+  \patchcmd{\normalsize}
+    {\jsc@setfontsize\normalsize\@xpt\@xiipt}
+    {\jsc@setfontsize\normalsize{11.5}\@xiipt}
+    {}{\PackageError{thesis}{Could not set compact body font size}{}}%
+
+  \patchcmd{\normalsize}
+    {\jsc@setfontsize\normalsize\@xpt{\n@baseline}}
+    {\jsc@setfontsize\normalsize{11.5}{19.5}}
+    {}{\PackageError{thesis}{Could not set body font size}{}}%
+
+  \renewcommand{\section}{%
+    \if@slide\clearpage\fi
+    \@startsection{section}{1}{\z@}%
+      {\dimexpr\Cvs+5mm\relax}%
+      {\ThesisAfterSectionTitle}%
+      {\normalfont\fontsize{13pt}{21pt}\selectfont\headfont\raggedright}%
+  }%
+  
+  \normalsize
+}
+
+% 章番号・章タイトル・目次類の共通文字サイズ
+\newcommand{\ThesisChapterHeadingSize}{%
+  \fontsize{34pt}{36pt}\selectfont
+}
+
+% 本文・謝辞・参考文献で共通の章見出し
+\renewcommand{\@makechapterhead}[1]{%
+  \vspace*{\ThesisBeforeChapterHeading}% ① 見出しの上
+  {%
+    \parindent\z@
+    \raggedright
+    \normalfont
+    \headfont
+    \ThesisChapterHeadingSize
+    \if@mainmatter
+      \ifnum\c@secnumdepth>\m@ne
+        \@chapapp\thechapter\@chappos\par\nobreak
+        \vskip\ThesisAfterChapterNumber\relax % ② 章番号の下
+      \fi
+    \fi
+    \interlinepenalty\@M
+    #1\par\nobreak
+    \vskip\ThesisAfterChapterTitle\relax % ③ 章タイトルの下
+  }%
+}
+
+% 謝辞・参考文献の番号なし見出しにも共通設定を適用
+\newcommand{\ThesisBackmatterHeadings}{%
+  \let\@makeschapterhead\@makechapterhead
+}
+
+% 目次・図目次・表目次
+\newcommand{\ThesisContentsLists}{%
+  \begingroup
+    \renewcommand{\@makeschapterhead}[1]{%
+      \vspace*{\ThesisBeforeChapterHeading}% ①
+      {%
+        \parindent\z@
+        \raggedright
+        \normalfont
+        \headfont
+        \ThesisChapterHeadingSize
+        \interlinepenalty\@M
+        ##1\par\nobreak
+        \vskip\ThesisAfterChapterNumber\relax % ②
+      }%
+    }%
+    \tableofcontents
+    \listoffigures
+    \listoftables
+    \clearpage
+  \endgroup
+}
+
+\makeatother
