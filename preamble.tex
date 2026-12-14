@@ -8,6 +8,7 @@
 \setlength{\ThesisAfterChapterTitle}{15mm}     % ③ 章タイトルの下
 \setlength{\ThesisAfterSectionTitle}{6mm}      % ④ 節見出しの下
 
+
 \usepackage[haranoaji]{luatexja-preset}
 \usepackage[
   a4paper,
@@ -22,9 +23,11 @@
 \usepackage{graphicx}
 \graphicspath{{figures/}}
 \usepackage{amsmath,amssymb,booktabs,multicol}
+\usepackage{subcaption} % subfigure 環境（図の横並び）用
 \usepackage{etoolbox}
 \usepackage{fancyhdr}
 \usepackage[unicode,hidelinks]{hyperref}
+\usepackage{subcaption}
 
 % main.tex の \ThesisFooterEnabledtrue でフッターを有効にする
 \newif\ifThesisFooterEnabled

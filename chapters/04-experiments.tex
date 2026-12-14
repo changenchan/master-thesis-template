@@ -1,0 +1,154 @@
+% !TEX root = ../main.tex
+
+\providecommand{\figorbox}[3]{%
+  \IfFileExists{#1}{\includegraphics[width=#2]{#1}}{%
+    \fbox{\parbox[c][#3][c]{#2}{\centering\small ダミー図\\\texttt{\detokenize{#1}}}}}}
+
+\chapter{加熱実験によるセンサ配置戦略の検証}\label{chap:experiments} % TODO: 章タイトルは仮。決まったら差し替える
+% ここに本文を記入する。
+\section{本章の概要}
+本章では，第3章で得られたセンサ配置を実機に適用して熱変位推定精度を評価し，
+配置評価指標である保持率$C$およびロバスト性$R$, 推定精度を検証する．
+
+工作機械の駆動による発熱では，熱源がモータやボールねじの軸受などに限られ，構造体に生じる温度分布の種類も限られる．
+そこで本章では，複数枚のラバーヒータからなる加熱系を用い，機械を停止した状態で構造体の任意の部位を加熱し，
+複数の加熱パターンで温度分布を与えた．
+実験では，3軸立形マシニングセンタの398点の温度とTCP--テーブル間の相対変位を同時に計測した．
+
+以下，4.2節で実験装置，4.3節で~~，4.4節で~~を示し，~~考察する．
+
+\section{実験装置}
+\subsection{実験システムの概念図}
+実験システムの概念図を図\ref{fig:exp_system}に示す．
+本システムは，対象工作機械，温度計測系，変位計測系，および加熱系から構成される．
+
+対象工作機械には，ニデックオーケーケー株式会社（旧大阪機工株式会社）製の3軸立形マシニングセンタVM4Ⅱを用いた．
+温度計測系では，多点温度計測システムLATSIS\cite{kizaki2021robust}の温度センサを本機の
+構造体表面398点に取り付け，6系統に分けて計測した．
+変位計測系では，主軸に取り付けたテストバーに対して，テーブル上に固定した治具に5個の渦電流センサを配置し，
+TCP--テーブル間の相対変位を計測した．
+加熱系には，森下らが開発した多ゾーン加熱システム（Multi-zone Thermal Excitation System，MTES）
+\cite{morishita2025lem21}を用いた．
+MTESは，10枚のラバーヒータの通電をソリッドステートリレー（SSR）により個別に切り替えるものである．
+
+温度センサの出力は6系統のシリアル通信によりPCに取り込み，渦電流センサの出力はセンサアンプおよび
+データ収集装置（DAQ）を介してPCに取り込んだ．
+温度と変位は同一の計測ソフトウェアで記録しており，両者の計測時刻は同期している．
+各計測系および加熱系の詳細は\ref{subsec:temp}項以降で述べる．
+\begin{figure}[tbp]
+  \centering
+  \IfFileExists{figures/fig_system.png}{%
+    \includegraphics[width=\linewidth]{figures/fig_system.png}%
+  }{%
+    \fbox{\parbox[c][0.4\linewidth][c]{0.95\linewidth}{\centering ダミー図：fig/fig\_system.pdf}}%
+  }
+  \caption{実験システムの概念図}
+  \label{fig:exp_system}
+\end{figure}
+
+\subsection{温度計測系}\label{subsec:temp}
+温度計測には，Kizakiらが開発した多点温度計測システムLATSIS（Large-scale Array of Temperature Sensor Interconnected in Series）\cite{kizaki2021robust}を用いた．
+% ↑英語名は引用論文の表記と照合すること
+LATSISの構成を図\ref{fig:latsis}に示す．
+LATSISは，温度センサ基板を直列に接続することで，多点の温度を同時に計測できるシステムである．
+温度センサ基板の外観を図\ref{fig:latsis_board}に，センサの性能を表\ref{tab:latsis_spec}に示す．
+
+本実験では，第3章で設定した候補点と同じ398点に温度センサを取り付け，6系統に分けて計測した．
+各系統はそれぞれシリアル通信（115200 bps）によりPCに接続し，6系統を順に受信して1巡分の計測値をまとめて記録した．
+記録周期は約9.8 sである．
+
+温度センサの取付け方法を図\ref{fig:sensor_mount}に示す．
+機械の稼働時の振動によって取付け位置がずれないよう，センサ基板はTREVCO社製のミュージアムワックス（Quakehold! Museum Wax）で構造体表面に固定した（図\ref{fig:sensor_mount}(a)）．
+加工空間に面する部位のセンサについては，切削液や切りくず，駆動モータの電磁ノイズによる不調を防ぐため，耐水性および絶縁性の高いサンハヤト製ポッティング剤（インペイブラック）でセンサ基板を被覆した（図\ref{fig:sensor_mount}(b)）．
+
+\begin{figure}[tbp]
+  \centering
+  \figorbox{figures/fig_latsis.png}{0.90\linewidth}{0.35\linewidth}
+  \caption{LATSISの構成}
+  \label{fig:latsis}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \figorbox{figures/fig_latsis_board.png}{0.7\linewidth}{0.3\linewidth}
+  \caption{温度センサ基板の外観}
+  \label{fig:latsis_board}
+\end{figure}
+
+\begin{table}[tbp]
+  \centering
+  \caption{温度センサの性能}
+  \label{tab:latsis_spec}
+  \begin{tabular}{ll}
+    \hline
+    項目 & 値 \\
+    \hline
+    分解能 & 0.0625 ℃ \\
+    精度 & 0.5 ℃ \\
+    測定範囲 & $-$25--85 ℃ \\
+    基板寸法 & 約 9 mm × 16 mm \\
+    \hline
+  \end{tabular}
+\end{table}
+
+% \begin{figure}[tbp]
+%   \centering
+%   \figorbox{fig/fig_sensor_layout.pdf}{0.8\linewidth}{0.5\linewidth}
+%   \caption{温度センサの配置（398点）}
+%   \label{fig:sensor_layout}
+% \end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \figorbox{fig/fig_mount_wax.jpg}{\linewidth}{0.7\linewidth}
+    \caption{ワックスによる固定}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \figorbox{fig/fig_mount_potting.jpg}{\linewidth}{0.7\linewidth}
+    \caption{ポッティングしたセンサ}
+  \end{subfigure}
+  \caption{温度センサの取付け方法}
+  \label{fig:sensor_mount}
+\end{figure}
+
+
+\subsection{変位計測系}\label{subsec:disp}
+TCP--テーブル間の相対変位の計測には，主軸に取り付けたテストバーと，テーブル上の治具に固定した渦電流センサを用いた．
+テストバーは直径40 mm，全長300 mmであり，主軸端に直接装着した．
+
+渦電流センサには，センテック製の渦電流式変位計を用いた．
+本センサは，センサヘッド内のコイルが発生する高周波磁界により計測対象の金属に渦電流を生じさせ，そのときのコイルの損失を電圧に変換することで，対象までの距離を非接触で計測する．
+測定範囲は0.8 mm，分解能は1 $\mu$mである．
+
+渦電流センサはスーパーインバー製の治具に取り付け，治具をテーブル上に固定した．
+渦電流センサと治具の位置関係を図\ref{fig:disp_sensor}に示す．
+各センサは，治具に取り付けた状態で校正を行った．
+サンプリング周波数は1 kHzとし，1000サンプル（約1 s）の電圧を平均したうえで変位に換算し，約1 sごとに記録した．
+
+\begin{figure}[tbp]
+  \centering
+  \figorbox{fig/fig_disp_sensor.pdf}{0.85\linewidth}{0.5\linewidth}
+  \caption{渦電流センサと治具の位置関係}
+  \label{fig:disp_sensor}
+\end{figure}
+
+\subsection{加熱系}\label{subsec:heater}
+構造体に意図的に温度分布を与えるため，加熱系にはMTES\cite{morishita2025lem21}を用いた．
+MTESは10枚のラバーヒータで構成され，各ヒータの通電をSSRにより個別にON/OFFする．
+ラバーヒータには，坂口電熱製のシリコンラバーヒータ（定格出力100 W，AC 100 V）を用いた．
+
+ラバーヒータの取付け位置を図\ref{fig:heater_layout}に示す．
+ヒータは，多様な温度分布を与えられるよう，主軸頭，コラム，テーブル，ベッドなど構造体全体にわたって配置した．
+また，運転時の主な熱源となる各軸の送りモータの近傍にもヒータを配置した．
+加熱は機械を停止した状態で行った．
+
+\begin{figure}[tbp]
+  \centering
+  \figorbox{figures/fig_heater_layout.png}{0.9\linewidth}{0.5\linewidth}
+  \caption{ラバーヒータの取付け位置}
+  \label{fig:heater_layout}
+\end{figure}
