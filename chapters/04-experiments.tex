@@ -102,13 +102,13 @@ LATSISは，温度センサ基板を直列に接続することで，多点の�
   \centering
   \begin{subfigure}[b]{0.45\linewidth}
     \centering
-    \figorbox{fig/fig_mount_wax.jpg}{\linewidth}{0.7\linewidth}
+    \figorbox{figures/fig_mount_wax.png}{\linewidth}{0.7\linewidth}
     \caption{ワックスによる固定}
   \end{subfigure}
   \hfill
   \begin{subfigure}[b]{0.45\linewidth}
     \centering
-    \figorbox{fig/fig_mount_potting.jpg}{\linewidth}{0.7\linewidth}
+    \figorbox{figures/fig_mount_potting.png}{\linewidth}{0.7\linewidth}
     \caption{ポッティングしたセンサ}
   \end{subfigure}
   \caption{温度センサの取付け方法}
@@ -119,6 +119,8 @@ LATSISは，温度センサ基板を直列に接続することで，多点の�
 \subsection{変位計測系}\label{subsec:disp}
 TCP--テーブル間の相対変位の計測には，主軸に取り付けたテストバーと，テーブル上の治具に固定した渦電流センサを用いた．
 テストバーは直径40 mm，全長300 mmであり，主軸端に直接装着した．
+渦電流センサはテーブル側の治具に固定されているため，各センサの出力はテストバーとテーブルとの相対的な位置の変化を表す．
+
 
 渦電流センサには，センテック製の渦電流式変位計を用いた．
 本センサは，センサヘッド内のコイルが発生する高周波磁界により計測対象の金属に渦電流を生じさせ，そのときのコイルの損失を電圧に変換することで，対象までの距離を非接触で計測する．
@@ -129,9 +131,18 @@ TCP--テーブル間の相対変位の計測には，主軸に取り付けたテ
 各センサは，治具に取り付けた状態で校正を行った．
 サンプリング周波数は1 kHzとし，1000サンプル（約1 s）の電圧を平均したうえで変位に換算し，約1 sごとに記録した．
 
+渦電流センサと治具の位置関係を図\ref{fig:disp_sensor}に示す．
+図\ref{fig:disp_sensor}の左はXZ平面，右はYZ平面から見た様子である．
+渦電流センサはスーパーインバー製の治具に取り付け，治具をテーブル上に固定した．
+渦電流センサは計5個であり，テストバーの円筒面に対してX方向に2個，Y方向に2個を配置し，テストバーの先端面に対してZ方向に1個を配置した．
+X方向およびY方向のセンサは，それぞれテストバーの軸方向に高さを変えて上下2か所に配置しており，上側と下側の間隔は160 mmである．
+各センサは，治具に取り付けた状態で校正を行った．
+
+センサアンプの出力電圧のサンプリング周波数は1 kHzとし，1000サンプル（約1 s）の電圧を平均したうえで変位に換算し，約1 sごとに記録した．
+
 \begin{figure}[tbp]
   \centering
-  \figorbox{fig/fig_disp_sensor.pdf}{0.85\linewidth}{0.5\linewidth}
+  \figorbox{figures/fig_disp_sensor.png}{0.85\linewidth}{0.5\linewidth}
   \caption{渦電流センサと治具の位置関係}
   \label{fig:disp_sensor}
 \end{figure}
@@ -140,6 +151,7 @@ TCP--テーブル間の相対変位の計測には，主軸に取り付けたテ
 構造体に意図的に温度分布を与えるため，加熱系にはMTES\cite{morishita2025lem21}を用いた．
 MTESは10枚のラバーヒータで構成され，各ヒータの通電をSSRにより個別にON/OFFする．
 ラバーヒータには，坂口電熱製のシリコンラバーヒータ（定格出力100 W，AC 100 V）を用いた．
+構造体に取り付けたラバーヒータの外観を図\ref{fig:heater_photo}に示す．
 
 ラバーヒータの取付け位置を図\ref{fig:heater_layout}に示す．
 ヒータは，多様な温度分布を与えられるよう，主軸頭，コラム，テーブル，ベッドなど構造体全体にわたって配置した．
@@ -148,7 +160,14 @@ MTESは10枚のラバーヒータで構成され，各ヒータの通電をSSR�
 
 \begin{figure}[tbp]
   \centering
-  \figorbox{figures/fig_heater_layout.png}{0.9\linewidth}{0.5\linewidth}
+  \figorbox{figures/fig_heater_photo.png}{0.4\linewidth}{0.6\linewidth}
+  \caption{構造体に取り付けたラバーヒータ}
+  \label{fig:heater_photo}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \figorbox{figures/fig_heater_layout.png}{0.8\linewidth}{0.5\linewidth}
   \caption{ラバーヒータの取付け位置}
   \label{fig:heater_layout}
 \end{figure}
