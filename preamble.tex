@@ -1,12 +1,14 @@
-% 縦の間隔。調整する数値は6～9行目。
+% 縦の間隔。調整する数値は7～11行目。
 \newlength{\ThesisBeforeChapterHeading}
 \newlength{\ThesisAfterChapterNumber}
 \newlength{\ThesisAfterChapterTitle}
 \newlength{\ThesisAfterSectionTitle}
+\newlength{\ThesisChapterTitleLineSkip}
 \setlength{\ThesisBeforeChapterHeading}{45mm} % ① 見出しの上
 \setlength{\ThesisAfterChapterNumber}{20mm}    % ② 章番号・目次見出しの下
 \setlength{\ThesisAfterChapterTitle}{15mm}     % ③ 章タイトルの下
 \setlength{\ThesisAfterSectionTitle}{6mm}      % ④ 節見出しの下
+\setlength{\ThesisChapterTitleLineSkip}{36pt}   % ⑤ 章タイトルが複数行のときの行送り（文字は34pt）
 
 
 \usepackage[haranoaji]{luatexja-preset}
@@ -23,6 +25,7 @@
 \usepackage{graphicx}
 \graphicspath{{figures/}}
 \usepackage{amsmath,amssymb,booktabs,multicol}
+\usepackage{bm} % 太字の数式記号（\bm）用
 \usepackage{subcaption} % subfigure 環境（図の横並び）用
 \usepackage{etoolbox}
 \usepackage{fancyhdr}
@@ -74,6 +77,13 @@
 \setcounter{tocdepth}{2}
 
 \makeatletter
+
+% 章タイトルの改行位置を指定する命令。例: \chapter{前半\titlebreak 後半}
+% 章見出しの中だけで改行し、目次・ヘッダー・PDFのしおりでは無視される。
+% 直後に半角スペースが必要（スペースは出力されない）。
+\newif\ifThesisInChapterHeading
+\DeclareRobustCommand{\titlebreak}{\ifThesisInChapterHeading\\\fi}
+\pdfstringdefDisableCommands{\def\titlebreak{}}
 
 % ヘッダー用の章名を「第1章　序論」の形式にする
 \renewcommand{\chaptermark}[1]{%
@@ -129,10 +139,13 @@
     \if@mainmatter
       \ifnum\c@secnumdepth>\m@ne
         \@chapapp\thechapter\@chappos\par\nobreak
-        \vskip\ThesisAfterChapterNumber\relax % ② 章番号の下
+        % ② 章番号の下（⑤を変えてもこの間隔は変わらないように差し引く）
+        \vskip\dimexpr\ThesisAfterChapterNumber+36pt-\ThesisChapterTitleLineSkip\relax
+        \fontsize{34pt}{\ThesisChapterTitleLineSkip}\selectfont % ⑤ タイトルの行送り
       \fi
     \fi
     \interlinepenalty\@M
+    \ThesisInChapterHeadingtrue
     #1\par\nobreak
     \vskip\ThesisAfterChapterTitle\relax % ③ 章タイトルの下
   }%
