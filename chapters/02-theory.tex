@@ -81,7 +81,7 @@ $\bm{S}_d(\bm{r})$ は，位置 $\bm{r}$ における単位体積かつ単位温
 次項では，この分布から任意のセンサ配置のセンサ影響度を近似する方法について述べる．
 
 \subsection{ボロノイ分割によるセンサ影響度の近似}\label{subsec:voronoi}
-温度影響度分布からセンサ影響度を近似するため，各センサが受け持つ領域をボロノイ分割により定める\cite{TODO_voronoi}．
+温度影響度分布からセンサ影響度を近似するため，各センサが受け持つ領域をボロノイ分割により定める\cite{aurenhammer1991}．
 ボロノイ分割は，空間内に与えた複数の点（母点）に対し，空間内の各点を最も近い母点に割り当てることで，空間を母点の数だけの領域に分ける方法である．
 本研究では，温度センサの位置を母点とし，構造体の各点をユークリッド距離が最も近いセンサに割り当てる．
 センサ $i$ に割り当てられた領域を $V_i$ とし，センサ $i$ の近似的なセンサ影響度 $\tilde{\bm{s}}_i$ を次式で定義する．
@@ -93,7 +93,7 @@ $\bm{S}_d(\bm{r})$ は，位置 $\bm{r}$ における単位体積かつ単位温
 すなわち，$\tilde{\bm{s}}_i$ は，センサ $i$ の領域全体が一様に単位温度だけ上昇し，他の領域の温度は変化しない場合に生じる相対熱変位である．
 
 図\ref{fig:voronoi_integral}は，\ref{subsec:sd_definition}項で示した平板モデルの温度影響度分布から，ボロノイ分割と各領域での積分によりセンサ影響度を求める流れを示している．
-図\ref{fig:voronoi_integral}(b)の温度影響度分布に対し，図\ref{fig:voronoi_integral}(b)のように温度センサの位置を母点としてモデルをボロノイ分割する．
+図\ref{fig:voronoi_integral}(a)の温度影響度分布に対し，図\ref{fig:voronoi_integral}(b)のように温度センサの位置を母点としてモデルをボロノイ分割する．
 図\ref{fig:voronoi_integral}(c)は，一つのセンサのボロノイ領域 $V_i$ を拡大したものであり，式(\ref{eq:sensor_sensitivity_voronoi})に従ってこの領域内の温度影響度分布を積分することで，そのセンサのセンサ影響度 $\tilde{s}_{i,z}$ が得られる．
 
 このように，$\tilde{\bm{s}}_i$ は，各センサの計測温度がそのセンサの領域全体の温度を代表すると仮定して求めた値である．
@@ -115,8 +115,8 @@ $\tilde{\bm{s}}_i$ は，温度影響度分布をあらかじめ一度求めて�
 本節では，有限要素モデルにおける温度影響度分布の表現と，その節点の値と密度との関係を示したうえで，三次元の実機モデルに適用するための随伴変数法による算出方法を述べる．
 
 \subsection{有限要素モデルにおける温度影響度分布}\label{subsec:sd_fem}
-線形熱弾性体の支配方程式を有限要素法により空間的に離散化すると，節点変位と節点温度変化は次の連立方程式で記述される\cite{TODO_fem}．
-%TODO 熱弾性の有限要素法の教科書（Zienkiewicz など）を引用
+線形熱弾性体の支配方程式を有限要素法により空間的に離散化すると，節点変位と節点温度変化は次の連立方程式で記述される\cite{zienkiewicz2013}．
+
 \begin{gather}
   \bm{M}\ddot{\bm{u}} + \bm{D}\dot{\bm{u}} + \bm{K}_u \bm{u} = \bm{F}_u + \bm{K}_{u\theta}\bm{\theta}\label{eq:fem_structure} \\
   \bm{C}_{\theta}\dot{\bm{\theta}} + \bm{K}_{\theta}\bm{\theta} = \bm{F}_{\theta} - \bm{C}_{\theta u}\dot{\bm{u}}\label{eq:fem_thermal}
@@ -132,11 +132,9 @@ $\bm{K}_{u\theta}$ は温度変化を等価な節点力に換算する熱弾性�
 工作機械の熱変形を扱う場合，これらの方程式は次の二つの理由により簡略化できる．
 第一に，工作機械の熱変形は数分から数時間の時間スケールで進行し，構造の固有振動の周期に比べて十分に遅い．
 そのため，構造は各時刻において静的な釣り合いの状態にあるとみなせ，式(\ref{eq:fem_structure})の慣性項と減衰項は無視できる．
-第二に，このように変形がゆっくりと進む状況では，式(\ref{eq:fem_thermal})の右辺第2項による発熱や吸熱は，熱伝導や周囲との熱伝達，モータや軸受などの内部発熱に比べて十分に小さい\cite{TODO_coupling}．
-%TODO 一方向連成の妥当性の文献（安藤修論 [41] に相当するもの）
+第二に，このように変形がゆっくりと進む状況では，式(\ref{eq:fem_thermal})の右辺第2項による発熱や吸熱は，熱伝導や周囲との熱伝達，モータや軸受などの内部発熱に比べて十分に小さい\cite{hernandez2021}．
 したがって，温度場は構造の変形の影響を受けずに定まり，構造は与えられた温度場に対して静的に変形するとみなせる．
 このとき，式(\ref{eq:fem_structure})は次の静的な釣り合いの式となる．
-% その結果，式(\ref{eq:fem_thermal})は変位を含まなくなり，温度場はこの式のみから定まる．
 \begin{equation}
   \bm{K}_u \bm{u} = \bm{F}_u + \bm{K}_{u\theta}\bm{\theta}\label{eq:static_equilibrium}
 \end{equation}
@@ -180,8 +178,7 @@ $\hat{\bm{S}}_d$ の $j$ 列目 $\hat{\bm{S}}_{d,j}$ は，\ref{subsec:sd_defini
 $\bm{G}$ は，$\bm{K}_{u\theta}$ の $n_\theta$ 個の列それぞれを右辺とする連立一次方程式 $\bm{K}_u \bm{G} = \bm{K}_{u\theta}$ を解くことで得られる．
 三次元の実機モデルでは，変位と温度の自由度数 $n_u$，$n_\theta$ がともに大きいため，$n_\theta$ 本の大規模な連立一次方程式を解く計算コストは非常に大きい．
 しかし，$\bm{G}$ のうち実際に必要なのは，$\bm{Q}$ によって取り出される3方向の相対変位に対応する部分のみである．
-そこで本研究では，随伴変数法\cite{TODO_adjoint}を用いて，$\bm{G}$ 全体を求めることなく $\hat{\bm{S}}_d$ を直接求める．
-%TODO 随伴変数法の文献（感度解析・構造最適化の教科書など）
+そこで本研究では，随伴変数法\cite{adelman1986}を用いて，$\bm{G}$ 全体を求めることなく $\hat{\bm{S}}_d$ を直接求める．
 
 式(\ref{eq:S_hat_direct})の方向 $a$ の行を $\hat{\bm{S}}_{d,a}$ とすると，$\hat{\bm{S}}_{d,a} = \bm{q}_a^{T}\bm{K}_u^{-1}\bm{K}_{u\theta}$ である．
 ここで，随伴変数 $\bm{z}_a \in \mathbb{R}^{n_u}$ を次式の解として定義する．
@@ -199,164 +196,115 @@ $\bm{z}_a^{T} = \bm{q}_a^{T}\bm{K}_u^{-1}$ であるから，$\hat{\bm{S}}_{d,a}
 なお，この計算は力学的には次のように解釈できる．
 $\bm{K}_u$ は対称であるため，$\bm{z}_a$ は，TCPに方向 $a$ の単位荷重を，テーブルにその逆向きの単位荷重を加えたときの静的な変位である．
 また，$\bm{K}_{u\theta}$ の $j$ 列目は節点 $j$ の温度のみが単位量だけ上昇したときの熱荷重であり，$\hat{\bm{S}}_{d,a}$ の $j$ 番目の成分は，この熱荷重が変位 $\bm{z}_a$ に対してする仕事に等しい．
-相反定理\cite{TODO_reciprocity}により，この仕事は，同じ熱荷重によって生じるTCPとテーブル間の方向 $a$ の相対変位に一致する．
+相反定理\cite{timoshenko1970}により，この仕事は，同じ熱荷重によって生じるTCPとテーブル間の方向 $a$ の相対変位に一致する．
 すなわち，随伴変数法は，各節点を一つずつ加熱する解析を，TCPとテーブルに逆向きの単位荷重を加える一度の解析に置き換える方法である．
 
 本研究では，式(\ref{eq:S_hat_adjoint})で得られた $\hat{\bm{S}}_d$ を，\ref{subsec:sd_fem}項で述べた節点の値として，温度影響度分布の分析とセンサ影響度の算出に用いる．
 
-\section{}
+\section{三次元実機モデルにおける温度影響度分布の分析}
+
+\section{センサ配置の評価指標}\label{sec:indices}
+本節では，センサ配置の良否を評価する二つの指標と，配置探索に用いる目的関数を定義する．
+以下では，候補点の中から選んだ $N$ 個のセンサの位置の組をセンサ配置 $\bm{x}$ と表し，センサ配置 $\bm{x}$ における方向 $a$ のセンサ影響度を並べたベクトルを次式で表す．
+\begin{equation}
+  \hat{\bm{s}}_a(\bm{x}) = [\,\hat{s}_{1,a}(\bm{x})\;\; \hat{s}_{2,a}(\bm{x})\;\; \cdots\;\; \hat{s}_{N,a}(\bm{x})\,]^{T} \label{eq:s_vector}
+\end{equation}
+本研究では，センサ配置を次の二つの観点から評価する．
+一つは，温度影響度分布が持つ熱変位の情報を，センサ影響度としてどれだけ失わずに保持できるかである．
+センサ影響度はボロノイ領域内の温度影響度分布の積分であるため，一つの領域に正と負の温度影響度が含まれると，両者は積分の過程で打ち消し合い，その情報はセンサ影響度に残らない．
+もう一つは，温度の計測誤差が推定結果に与える影響の大きさである．
+センサ影響度が一部のセンサに偏ると，それらのセンサの計測誤差が推定値に大きく反映される．
+以下では，前者を完全性，後者をロバスト性として定式化する．
+
+\subsection{完全性}\label{subsec:completeness}
+センサ配置 $\bm{x}$ が保持する温度影響度分布の情報量を，センサ影響度の絶対値の総和，すなわち $\hat{\bm{s}}_a(\bm{x})$ の $L_1$ ノルムで評価する．
+\begin{equation}
+  \Sigma_a(\bm{x}) = \|\hat{\bm{s}}_a(\bm{x})\|_1 = \sum_{i=1}^{N} \left|\hat{s}_{i,a}(\bm{x})\right| \label{eq:sigma}
+\end{equation}
+また，$\hat{\bm{S}}_d$ の $(a,j)$ 成分を $\hat{S}_{d,a,j}$ とし，構造体全体にわたる温度影響度の符号付きの総和 $S_{\mathrm{sum},a}$ と絶対値の総和 $S^{\mathrm{abs}}_{\mathrm{sum},a}$ を次式で定義する．
+%TODO 2.5 で η_a に用いるため，2.5 執筆時に定義を 2.5 へ移す
+\begin{gather}
+  S_{\mathrm{sum},a} = \sum_{j=1}^{n_\theta} \hat{S}_{d,a,j} \label{eq:S_sum} \\
+  S^{\mathrm{abs}}_{\mathrm{sum},a} = \sum_{j=1}^{n_\theta} \left|\hat{S}_{d,a,j}\right| \label{eq:S_abs}
+\end{gather}
+ボロノイ領域は節点を重なりなく分けるため，式(\ref{eq:sensor_sensitivity_discrete})より $\sum_{i} \hat{s}_{i,a}(\bm{x}) = S_{\mathrm{sum},a}$ が成り立つ．
+これと三角不等式から，$\Sigma_a(\bm{x})$ はセンサ配置によらず次の範囲に収まる．
+\begin{equation}
+  \left|S_{\mathrm{sum},a}\right| \le \Sigma_a(\bm{x}) \le S^{\mathrm{abs}}_{\mathrm{sum},a} \label{eq:sigma_bounds}
+\end{equation}
+上限は，どのボロノイ領域にも正と負の温度影響度が混在せず，領域内で打ち消しが生じない場合に一致する．
+下限は，すべてのセンサ影響度の符号がそろい，正負の温度影響度の打ち消しが最も大きく生じた場合に一致する．
+そこで，$\Sigma_a(\bm{x})$ をこの範囲で正規化し，完全性 $C_a(\bm{x})$ を次式で定義する．
+\begin{equation}
+  C_a(\bm{x}) = \frac{\Sigma_a(\bm{x}) - \left|S_{\mathrm{sum},a}\right|}{S^{\mathrm{abs}}_{\mathrm{sum},a} - \left|S_{\mathrm{sum},a}\right|} \label{eq:completeness}
+\end{equation}
+$C_a(\bm{x})$ は $0 \le C_a(\bm{x}) \le 1$ を満たし，値が大きいほど，領域内での打ち消しが少なく，温度影響度分布の情報を多く保持する配置であることを表す．
+
+\subsection{ロバスト性}\label{subsec:robustness}
+センサ $i$ で計測される温度変化 $\Delta T_i$ は，真の温度変化 $\Delta T'_i$ と計測誤差 $\varepsilon_i$ を用いて次式で表される．
+\begin{equation}
+  \Delta T_i = \Delta T'_i + \varepsilon_i \label{eq:measurement_error}
+\end{equation}
+計測誤差は互いに独立であり，平均0，分散 $\sigma^2$ の正規分布に従うと仮定する．
+このとき，式(\ref{eq:estimation_linear})による方向 $a$ の推定値は次式となる．
+\begin{equation}
+  d_a = \sum_{i=1}^{N} s_{i,a}\,\Delta T'_i + \sum_{i=1}^{N} s_{i,a}\,\varepsilon_i \label{eq:estimation_with_error}
+\end{equation}
+右辺第2項が計測誤差に起因する推定誤差であり，その分散は $\sigma^2 \sum_{i} s_{i,a}^2$ である．
+すなわち，推定誤差の標準偏差は，センサ影響度の二乗和の平方根に比例して大きくなる．
+ただし，\ref{subsec:voronoi}項で述べたように，配置探索ではROMの係数 $s_{i,a}$ に代えてボロノイ分割による近似値を用いるため，ここでも $\hat{s}_{i,a}$ を用いる．
+そこで，計測誤差の増幅率を表す指標 $\Gamma_a(\bm{x})$ を次式で定義する．
+\begin{equation}
+  \Gamma_a(\bm{x}) = \|\hat{\bm{s}}_a(\bm{x})\|_2 = \sqrt{\sum_{i=1}^{N} \hat{s}_{i,a}^2(\bm{x})} \label{eq:Gamma}
+\end{equation}
+
+$\Gamma_a(\bm{x})$ を正規化するため，その下限と上限を求める．
+\ref{subsec:completeness}項で述べたように，センサ影響度の総和は配置によらず $S_{\mathrm{sum},a}$ に等しいため，その平均は $S_{\mathrm{sum},a}/N$ で一定である．
+二乗和をこの平均からのずれで展開すると，次式が得られる．
+\begin{equation}
+  \Gamma_a^2(\bm{x}) = \frac{S_{\mathrm{sum},a}^2}{N} + \sum_{i=1}^{N} \left( \hat{s}_{i,a}(\bm{x}) - \frac{S_{\mathrm{sum},a}}{N} \right)^2 \label{eq:Gamma_decomposition}
+\end{equation}
+右辺第1項は配置によらない定数であり，第2項はセンサ影響度のばらつきを表す．
+すなわち，$\Gamma_a(\bm{x})$ はセンサ影響度が特定のセンサに偏るほど大きくなり，すべてのセンサ影響度が等しいときに次の下限をとる．
+\begin{equation}
+  \Gamma_{\min,a} = \frac{\left|S_{\mathrm{sum},a}\right|}{\sqrt{N}} \label{eq:Gamma_min}
+\end{equation}
+一方，正のセンサ影響度の総和を $P_a(\bm{x})$，負のセンサ影響度の絶対値の総和を $Q_a(\bm{x})$ とすると，$P_a - Q_a = S_{\mathrm{sum},a}$，$P_a + Q_a = \Sigma_a(\bm{x})$ である．
+非負の値の二乗和はそれらの和の二乗を超えないため，式(\ref{eq:sigma_bounds})を用いると次式が成り立つ．
+\begin{equation}
+  \Gamma_a^2(\bm{x}) \le P_a^2 + Q_a^2 = \frac{\Sigma_a^2(\bm{x}) + S_{\mathrm{sum},a}^2}{2} \le \frac{\left(S^{\mathrm{abs}}_{\mathrm{sum},a}\right)^2 + S_{\mathrm{sum},a}^2}{2} \label{eq:Gamma_upper}
+\end{equation}
+等号は，正の温度影響度がすべて一つのセンサに，負の温度影響度がすべて別の一つのセンサに集まり，かつ領域内で打ち消しが生じない場合に成り立つ．
+これを上限 $\Gamma_{\max,a}$ とする．
+\begin{equation}
+  \Gamma_{\max,a} = \sqrt{\frac{S_{\mathrm{sum},a}^2 + \left(S^{\mathrm{abs}}_{\mathrm{sum},a}\right)^2}{2}} \label{eq:Gamma_max}
+\end{equation}
+これらを用いて，ロバスト性 $R_a(\bm{x})$ を次式で定義する．
+\begin{equation}
+  R_a(\bm{x}) = \frac{\Gamma_{\max,a} - \Gamma_a(\bm{x})}{\Gamma_{\max,a} - \Gamma_{\min,a}} \label{eq:robustness}
+\end{equation}
+$R_a(\bm{x})$ は $0 \le R_a(\bm{x}) \le 1$ を満たし，値が大きいほど，センサ影響度の偏りが小さく，温度の計測誤差に対してロバストな配置であることを表す．
 
 
+\subsection{目的関数}\label{subsec:objective}
+完全性 $C_a(\bm{x})$ とロバスト性 $R_a(\bm{x})$ は，一般に同時には大きくできない．
+$L_1$ ノルムと $L_2$ ノルムの関係から，$\Gamma_a(\bm{x})$ と $\Sigma_a(\bm{x})$ の間には次式が成り立つ．
+\begin{equation}
+  \Gamma_a(\bm{x}) \ge \frac{\Sigma_a(\bm{x})}{\sqrt{N}} \label{eq:tradeoff}
+\end{equation}
+完全性を高めて $\Sigma_a(\bm{x})$ を大きくすると，$\Gamma_a(\bm{x})$ の下限も大きくなるため，ロバスト性は低下しやすい．
+反対に，ロバスト性を高めて $\Gamma_a(\bm{x})$ を小さくするには，$\Sigma_a(\bm{x})$ を小さくする，すなわち領域内での打ち消しを許すことになる．
+そこで，両者のバランスを重み係数 $\lambda$ で調整し，方向 $a$ の目的関数 $J_a(\bm{x})$ を次式で定義する．
+\begin{equation}
+  J_a(\bm{x}) = \lambda C_a(\bm{x}) + (1 - \lambda) R_a(\bm{x}), \quad 0 \le \lambda \le 1 \label{eq:objective_a}
+\end{equation}
+$\lambda$ が大きいほど完全性を，小さいほどロバスト性を重視した配置となる．
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-% % ------------------------------------------------------------
-% \subsection{有限要素モデルにおける温度影響度分布}
-% \label{subsec:sd_fem}
-% 線形熱弾性体を有限要素法で空間離散化すると，構造の変形と温度場はそれぞれ次の方程式で記述される\cite{TODO_fem}．
-% %TODO 熱弾性の有限要素法の教科書（Zienkiewicz など）を引用
-% \begin{gather}
-%   \bm{M}\ddot{\bm{u}} + \bm{D}\dot{\bm{u}} + \bm{K}_u \bm{u} = \bm{F}_u + \bm{K}_{u\theta}\bm{\theta}
-%   \label{eq:fem_structure} \\
-%   \bm{C}_{\theta}\dot{\bm{\theta}} + \bm{K}_{\theta}\bm{\theta} = \bm{F}_{\theta} - \bm{C}_{\theta u}\dot{\bm{u}}
-%   \label{eq:fem_thermal}
-% \end{gather}
-% 式(\ref{eq:fem_structure})は構造の運動方程式，式(\ref{eq:fem_thermal})は熱伝導方程式である．
-% $\bm{u} \in \mathbb{R}^{n_u}$ は節点変位ベクトル，$\bm{\theta} = [\,\theta_1\;\; \theta_2\;\; \cdots\;\; \theta_{n_\theta}\,]^{T} \in \mathbb{R}^{n_\theta}$ は基準温度からの節点温度変化ベクトルであり，$n_u$ と $n_\theta$ はそれぞれ変位と温度の自由度数である．
-% $\bm{M}$，$\bm{D}$，$\bm{K}_u$ はそれぞれ質量行列，減衰行列，構造剛性行列であり，$\bm{C}_\theta$ と $\bm{K}_\theta$ はそれぞれ熱容量行列と，熱伝導および表面での熱伝達を含む熱伝導行列である．
-% $\bm{F}_u$ は外力による機械的荷重ベクトル，$\bm{F}_\theta$ は内部発熱や周囲との熱の出入りによる熱荷重ベクトルである．
-
-% 二つの方程式は，$\bm{K}_{u\theta}$ と $\bm{C}_{\theta u}$ の二つの行列を介して連成している．
-% $\bm{K}_{u\theta}$ は熱弾性連成行列であり，温度変化に伴う熱膨張を等価な節点力に換算する．
-% 構造剛性行列とともに，次式で与えられる．
-% \begin{gather}
-%   \bm{K}_u = \int_{\Omega} \bm{B}_u^{T} \bm{E} \bm{B}_u \, dv
-%   \label{eq:Ku} \\
-%   \bm{K}_{u\theta} = \int_{\Omega} \bm{B}_u^{T} \bm{E} \bm{\alpha} \bm{N}_{\theta} \, dv
-%   \label{eq:Kutheta}
-% \end{gather}
-% ここで，$\bm{B}_u$ は変位の形状関数から得られるひずみ–変位行列，$\bm{E}$ は弾性係数行列，$\bm{N}_\theta = [\,N_1\;\; N_2\;\; \cdots\;\; N_{n_\theta}\,]$ は温度の形状関数を並べた行ベクトルである．
-% $\bm{\alpha}$ は線膨張係数 $\alpha$ を用いて $\bm{\alpha} = \alpha\,[\,1\;\; 1\;\; 1\;\; 0\;\; 0\;\; 0\,]^{T}$ と表され，等方的な熱膨張による垂直ひずみを表す．
-% したがって，式(\ref{eq:fem_structure})の右辺第2項 $\bm{K}_{u\theta}\bm{\theta}$ は，温度変化によって構造に加わる熱荷重である．
-% 一方，$\bm{C}_{\theta u}$ は，構造の変形速度に応じて生じる熱弾性的な発熱や吸熱を温度場に反映させる行列である．
-
-% 工作機械の熱変形を扱う場合，これらの方程式は次の二つの理由により簡略化できる．
-% 第一に，工作機械の熱変形は数分から数時間の時間スケールで進行し，構造の固有振動の周期に比べて十分に遅い．
-% そのため，構造は各時刻において静的な釣り合いの状態にあるとみなせ，式(\ref{eq:fem_structure})の慣性項と減衰項は無視できる．
-% 第二に，このように変形がゆっくりと進む状況では，式(\ref{eq:fem_thermal})の右辺第2項による発熱や吸熱は，熱伝導や周囲との熱伝達，モータや軸受などの内部発熱に比べて十分に小さい\cite{TODO_coupling}．
-% %TODO 一方向連成の妥当性の文献（安藤修論 [41] に相当するもの）
-% したがって，温度場は構造の変形の影響を受けずに定まり，構造は与えられた温度場に対して静的に変形するとみなせる．
-% このとき，式(\ref{eq:fem_structure})は次の静的な釣り合いの式となる．
-% \begin{equation}
-%   \bm{K}_u \bm{u} = \bm{F}_u + \bm{K}_{u\theta}\bm{\theta}
-%   \label{eq:static_equilibrium}
-% \end{equation}
-
-% 機械的荷重 $\bm{F}_u$ は温度に依存しないため，式(\ref{eq:static_equilibrium})の両辺を $\bm{\theta}$ で偏微分すると，温度の自由度と変位の自由度を結びつける熱変位感度行列 $\bm{G} \in \mathbb{R}^{n_u \times n_\theta}$ が次式で得られる．
-% \begin{equation}
-%   \bm{G} = \frac{\partial \bm{u}}{\partial \bm{\theta}} = \bm{K}_u^{-1} \bm{K}_{u\theta}
-%   \label{eq:G_matrix}
-% \end{equation}
-% $\bm{G}$ の $(k,j)$ 成分は，$j$ 番目の節点の温度のみが単位量だけ変化したときに，$k$ 番目の変位の自由度に生じる変位を表す．
-% なお，$\bm{K}_u$ が正則であるためには，構造の剛体運動が拘束されている必要がある．
-
-% $\bm{G}$ はすべての変位の自由度の応答を含むが，本研究で必要なのはTCPとテーブル間の相対変位のみである．
-% 方向 $a$ のTCPとテーブルの変位の自由度の番号をそれぞれ $k_{\mathrm{TCP},a}$，$k_{\mathrm{Table},a}$ とし，$k$ 番目の成分のみが1である単位ベクトルを $\bm{e}_k$ として，相対変位を取り出すベクトル $\bm{q}_a \in \mathbb{R}^{n_u}$ と行列 $\bm{Q} \in \mathbb{R}^{3 \times n_u}$ を次式で定義する．
-% \begin{gather}
-%   \bm{q}_a = \bm{e}_{k_{\mathrm{TCP},a}} - \bm{e}_{k_{\mathrm{Table},a}}
-%   \label{eq:q_vector} \\
-%   \bm{Q} = [\,\bm{q}_x\;\; \bm{q}_y\;\; \bm{q}_z\,]^{T}
-%   \label{eq:Q_matrix}
-% \end{gather}
-% このとき，相対熱変位は $\bm{d} = \bm{Q}\bm{u}$ と表され，節点温度変化に対する相対熱変位の感度 $\hat{\bm{S}}_d \in \mathbb{R}^{3 \times n_\theta}$ は次式で与えられる．
-% \begin{equation}
-%   \hat{\bm{S}}_d = \bm{Q}\bm{G} = \bm{Q}\bm{K}_u^{-1}\bm{K}_{u\theta}
-%   \label{eq:S_hat_direct}
-% \end{equation}
-% これを用いると，節点温度変化 $\bm{\theta}$ から相対熱変位は次式で求められる．
-% \begin{equation}
-%   \bm{d} = \hat{\bm{S}}_d \bm{\theta}
-%   \label{eq:d_from_nodal}
-% \end{equation}
-% 式(\ref{eq:S_hat_direct})に含まれるのは，構造剛性行列 $\bm{K}_u$，熱弾性連成行列 $\bm{K}_{u\theta}$，および相対変位を取り出す行列 $\bm{Q}$ のみである．
-% したがって，前述の仮定のもとでは，温度影響度分布は，構造の形状と材料の物性，接合部や拘束条件のモデル化といった有限要素モデルの構造的な特性と，推定対象とするTCPとテーブルの位置によって定まる．
-% 熱源の発熱量や熱伝達率といった熱的な境界条件は熱伝導方程式(\ref{eq:fem_thermal})にのみ含まれるため，温度影響度分布には影響しない．
-% また，センサ配置にも依存しない．
-% $\hat{\bm{S}}_d$ の $j$ 列目 $\hat{\bm{s}}_j$ は，$j$ 番目の節点の温度のみが単位量だけ上昇したときの相対熱変位であり，単位体積あたりの量ではない．
-% すなわち，有限要素モデルから得られる $\hat{\bm{S}}_d$ は，前項で定義した密度としての温度影響度分布 $\bm{S}_d(\bm{r})$ とは異なる量である．
-
-% 両者の関係は次のように導かれる．
-% 有限要素法では，温度場を節点の値と形状関数を用いて $\theta(\bm{r}) = \sum_{j=1}^{n_\theta} N_j(\bm{r})\,\theta_j$ と近似する．
-% これを式(\ref{eq:sd_definition})に代入すると，次式が得られる．
-% \begin{equation}
-%   \bm{d} = \sum_{j=1}^{n_\theta} \left( \int_{\Omega} \bm{S}_d(\bm{r})\,N_j(\bm{r})\,dv \right) \theta_j
-%   \label{eq:d_discretized}
-% \end{equation}
-% 式(\ref{eq:d_discretized})と式(\ref{eq:d_from_nodal})を比較すると，$\hat{\bm{s}}_j$ は次式で表される．
-% \begin{equation}
-%   \hat{\bm{s}}_j = \int_{\Omega} \bm{S}_d(\bm{r})\,N_j(\bm{r})\,dv
-%   \label{eq:nodal_density_relation}
-% \end{equation}
-% すなわち，節点の値 $\hat{\bm{s}}_j$ は，密度 $\bm{S}_d(\bm{r})$ を節点 $j$ の形状関数で重み付けして積分したものである．
-% そのため，$\hat{\bm{s}}_j$ の大きさは，その位置での温度の影響の強さだけでなく，節点 $j$ が受け持つ体積の大きさにも依存し，メッシュの細かさによって変化する．
-
-% 節点 $j$ が受け持つ体積を $\Delta v_j = \int_{\Omega} N_j(\bm{r})\,dv$ と定義する．
-% 形状関数は領域内の各点で $\sum_{j} N_j(\bm{r}) = 1$ を満たすため，$\sum_{j} \Delta v_j$ は構造体全体の体積に一致する．
-% 節点 $j$ の形状関数が値を持つ範囲で密度がほぼ一定とみなせるとき，式(\ref{eq:nodal_density_relation})より，節点 $j$ の位置 $\bm{r}_j$ における密度は次式で近似できる．
-% \begin{equation}
-%   \bm{S}_d(\bm{r}_j) \approx \frac{\hat{\bm{s}}_j}{\Delta v_j}
-%   \label{eq:density_from_nodal}
-% \end{equation}
-% 一方，ある領域 $\Omega'$ にわたる密度の積分は，同じく $\sum_{j} N_j(\bm{r}) = 1$ より，$\Omega'$ に含まれる節点の値の和で近似できる．
-% \begin{equation}
-%   \int_{\Omega'} \bm{S}_d(\bm{r})\,dv \approx \sum_{j \in \Omega'} \hat{\bm{s}}_j
-%   \label{eq:region_integral}
-% \end{equation}
-% 本研究では，温度影響度分布の空間的な特徴を示す場合には，メッシュの細かさに依存しないよう式(\ref{eq:density_from_nodal})の密度を用いる．
-% これに対し，後述するセンサ影響度の算出など，領域にわたる積分を求める場合には，受け持ち体積を用いずに式(\ref{eq:region_integral})の節点の値の和を用いる．
-
-% % ------------------------------------------------------------
-% \subsection{随伴変数法による温度影響度分布の算出}
-% \label{subsec:adjoint}
-% 式(\ref{eq:S_hat_direct})に従って $\hat{\bm{S}}_d$ を求めるには，まず $\bm{G}$ を求める必要がある．
-% $\bm{G}$ は，$\bm{K}_{u\theta}$ の $n_\theta$ 個の列それぞれを右辺とする連立一次方程式 $\bm{K}_u \bm{G} = \bm{K}_{u\theta}$ を解くことで得られる．
-% 三次元の実機モデルでは，変位と温度の自由度数 $n_u$，$n_\theta$ がともに大きいため，$n_\theta$ 本の大規模な連立一次方程式を解く計算コストは非常に大きい．
-% しかし，$\bm{G}$ のうち実際に必要なのは，$\bm{Q}$ によって取り出される3方向の相対変位に対応する部分のみである．
-% そこで本研究では，随伴変数法\cite{TODO_adjoint}を用いて，$\bm{G}$ 全体を求めることなく $\hat{\bm{S}}_d$ を直接求める．
-% %TODO 随伴変数法の文献（感度解析・構造最適化の教科書など）
-
-% 式(\ref{eq:S_hat_direct})の方向 $a$ の行は $\bm{q}_a^{T}\bm{K}_u^{-1}\bm{K}_{u\theta}$ である．
-% ここで，随伴変数 $\bm{z}_a \in \mathbb{R}^{n_u}$ を次の方程式の解として定義する．
-% \begin{equation}
-%   \bm{K}_u^{T} \bm{z}_a = \bm{q}_a
-%   \label{eq:adjoint}
-% \end{equation}
-% このとき $\bm{z}_a^{T} = \bm{q}_a^{T} \bm{K}_u^{-1}$ が成り立つので，$\hat{\bm{S}}_d$ の方向 $a$ の行 $\hat{\bm{S}}_{d,a}$ は次式で求められる．
-% \begin{equation}
-%   \hat{\bm{S}}_{d,a} = \bm{q}_a^{T} \bm{K}_u^{-1} \bm{K}_{u\theta} = \bm{z}_a^{T} \bm{K}_{u\theta}
-%   \label{eq:S_hat_adjoint}
-% \end{equation}
-% 式(\ref{eq:S_hat_adjoint})より，方向 $a$ の温度影響度は，$n_u$ 元の連立一次方程式(\ref{eq:adjoint})を1回解き，得られた $\bm{z}_a$ と $\bm{K}_{u\theta}$ の積をとるだけで求められる．
-% $x$，$y$，$z$ の3方向すべてを求める場合でも，解く方程式は3本であり，$n_\theta$ 本の方程式を解いて $\bm{G}$ を求める場合と比べて計算コストを大幅に削減できる．
-% %TODO 対象機での計算時間の比較があれば 2.4.1 に記載
-
-% 構造剛性行列 $\bm{K}_u$ は対称であるため，式(\ref{eq:adjoint})は $\bm{K}_u \bm{z}_a = \bm{q}_a$ と同じである．
-% すなわち，随伴変数 $\bm{z}_a$ は，TCPの変位の自由度に方向 $a$ の単位荷重を，テーブルの変位の自由度にその逆向きの単位荷重を加えたときの構造の静的な変位である．
-% また，$\bm{K}_{u\theta}$ の $j$ 列目は，節点 $j$ の温度のみが単位量だけ上昇したときの熱荷重であるため，式(\ref{eq:S_hat_adjoint})の $j$ 番目の成分は，この熱荷重が随伴変位 $\bm{z}_a$ に対してする仕事に等しい．
-% 相反定理により，この仕事は，同じ熱荷重によって生じるTCPとテーブル間の相対変位に一致する．
-% したがって，随伴変数法は，各節点の温度を一つずつ変化させる代わりに，TCPとテーブルに逆向きの単位荷重を加える一度の解析によって，すべての節点の温度影響度をまとめて求める方法であると解釈できる．
-
-% 本研究では，式(\ref{eq:S_hat_adjoint})で得られた $\hat{\bm{S}}_d$ を，前項で述べた節点の値として温度影響度分布の評価に用いる．
+さらに，$x$，$y$，$z$ の3方向の相対熱変位を共通のセンサ配置で推定するため，方向ごとの目的関数を重み $w_a$ で足し合わせた次式を，配置探索の目的関数とする．
+\begin{equation}
+  J(\bm{x}) = \sum_{a=x,y,z} w_a J_a(\bm{x}), \quad w_x + w_y + w_z = 1,\; w_a \ge 0 \label{eq:objective_total}
+\end{equation}
+重み $w_a$ は，各方向の推定をどの程度重視するかを表す．
+一つの方向 $a$ のみを対象とする場合は $w_a = 1$ とすればよく，このとき $J(\bm{x})$ は $J_a(\bm{x})$ に一致する．
+本研究では，$J(\bm{x})$ を最大化するセンサ配置を探索する．
+重み係数 $\lambda$ が得られる配置に与える影響は，第\ref{chap:search}章で調べる．
